@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}{{ job.title }} - SeraNet{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row">
+    <div class="col-md-8">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+          <li class="breadcrumb-item"><a href="{% url 'jobs_by_field' job.field.slug %}">{{ job.field.name }}</a></li>
+          <li class="breadcrumb-item"><a href="{% url 'jobs_by_department' job.field.slug job.department.slug %}">{{ job.department.name }}</a></li>
+          <li class="breadcrumb-item active">{{ job.title }}</li>
+        </ol>
+      </nav>
+
+      <div class="d-flex align-items-center flex-wrap gap-2 mb-3">
+        <h2 class="mb-0 me-2">{{ job.title }}</h2>
+        {% if job.is_featured and job.featured_paid %}
+          <span class="badge" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff"><i class="bi bi-star-fill"></i> Featured</span>
+        {% endif %}
+        {% if job.is_verified %}
+          <span class="badge bg-success"><i class="bi bi-patch-check-fill"></i> Verified</span>
+        {% endif %}
+      </div>
+
+      <p class="text-muted mb-1">
+        <a href="{% url 'company_detail' job.company.slug %}" class="text-decoration-none">{{ job.company.name }}</a>
+        {% if job.company.is_verified %}<i class="bi bi-patch-check-fill text-success"></i>{% endif %}
+      </p>
+      <p class="mb-4">
+        <i class="bi bi-geo-alt"></i> {{ job.location }}
+        &middot; <i class="bi bi-clock"></i> {{ job.get_employment_type_display }}
+        &middot; {{ job.get_work_mode_display }}
+        &middot; Posted {{ job.created_at|timesince }} ago
+      </p>
+
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+          <h5>Description</h5>
+          <div>{{ job.description|linebreaks }}</div>
+        </div>
+      </div>
+
+      {% if job.requirements %}
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+          <h5>Requirements</h5>
+          <div>{{ job.requirements|linebreaks }}</div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+          <h6>Job Details</h6>
+          <table class="table table-borderless table-sm mb-0">
+            <tr><td class="text-muted">Level</td><td>{{ job.get_level_display }}</td></tr>
+            <tr><td class="text-muted">Type</td><td>{{ job.get_employment_type_display }}</td></tr>
+            <tr><td class="text-muted">Work Mode</td><td>{{ job.get_work_mode_display }}</td></tr>
+            <tr><td class="text-muted">Salary</td><td>{{ job.salary_display }}</td></tr>
+            <tr><td class="text-muted">Field</td><td>{{ job.field.name }}</td></tr>
+            <tr><td class="text-muted">Department</td><td>{{ job.department.name }}</td></tr>
+            <tr><td class="text-muted">Expires</td><td>{{ job.expires_at|date:"M d, Y" }}</td></tr>
+          </table>
+        </div>
+      </div>
+
+      {% if user.is_authenticated and user.role == 'job_seeker' %}
+      <div class="d-grid gap-2 mb-3">
+        {% if has_applied %}
+          <button class="btn btn-success" disabled><i class="bi bi-check-circle"></i> Applied</button>
+        {% else %}
+          <form method="post" action="{% url 'apply' job.pk %}">
+            {% csrf_token %}
+            <div class="mb-2">
+              <textarea name="cover_letter" class="form-control" rows="3" placeholder="Optional cover letter..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary w-100"><i class="bi bi-send"></i> Apply Now</button>
+          </form>
+        {% endif %}
+
+        <form method="post" action="{% url 'toggle_save' job.pk %}">
+          {% csrf_token %}
+          {% if has_saved %}
+            <button type="submit" class="btn btn-outline-danger w-100"><i class="bi bi-bookmark-fill"></i> Unsave</button>
+          {% else %}
+            <button type="submit" class="btn btn-outline-primary w-100"><i class="bi bi-bookmark"></i> Save Job</button>
+          {% endif %}
+        </form>
+      </div>
+      {% elif not user.is_authenticated %}
+      <div class="d-grid">
+        <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-primary"><i class="bi bi-box-arrow-in-right"></i> Login to Apply</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

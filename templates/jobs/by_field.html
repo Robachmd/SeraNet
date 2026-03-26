@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}{{ field.name }} - SeraNet{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+      <li class="breadcrumb-item active">{{ field.name }}</li>
+    </ol>
+  </nav>
+
+  <h2 class="mb-4">{{ field.name }} Departments</h2>
+  <div class="row g-4">
+    {% for dept in departments %}
+    <div class="col-md-4 col-sm-6">
+      <a href="{% url 'jobs_by_department' field.slug dept.slug %}" class="text-decoration-none">
+        <div class="card h-100 border-0 shadow-sm card-hover p-3">
+          <h5 class="text-dark mb-1">{{ dept.name }}</h5>
+          <p class="text-muted mb-0">{{ dept.job_count }} open position{{ dept.job_count|pluralize }}</p>
+        </div>
+      </a>
+    </div>
+    {% empty %}
+    <p class="text-muted">No departments in this field yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

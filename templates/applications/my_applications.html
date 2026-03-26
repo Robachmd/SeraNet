@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}My Applications - SeraNet{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <h2 class="mb-4">My Applications</h2>
+  {% if applications %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Job</th>
+          <th>Company</th>
+          <th>Status</th>
+          <th>Applied</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for app in applications %}
+        <tr>
+          <td><a href="{% url 'job_detail' app.job.pk %}" class="text-decoration-none fw-bold">{{ app.job.title }}</a></td>
+          <td>{{ app.job.company.name }}</td>
+          <td>
+            <span class="badge bg-{% if app.status == 'accepted' %}success{% elif app.status == 'rejected' %}danger{% elif app.status == 'pending' %}warning{% else %}info{% endif %}">
+              {{ app.get_status_display }}
+            </span>
+          </td>
+          <td>{{ app.created_at|date:"M d, Y" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="text-center py-5">
+    <i class="bi bi-inbox display-1 text-muted"></i>
+    <p class="text-muted mt-3">You haven't applied to any jobs yet.</p>
+    <a href="{% url 'job_list' %}" class="btn btn-primary">Browse Jobs</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

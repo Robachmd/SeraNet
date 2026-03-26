@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Company Dashboard - SeraNet{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2>{{ company.name }}</h2>
+      {% if company.is_verified %}
+        <span class="badge bg-success"><i class="bi bi-patch-check-fill"></i> Verified Company</span>
+      {% else %}
+        <span class="badge bg-secondary">Pending Verification</span>
+      {% endif %}
+    </div>
+    <div>
+      <a href="{% url 'job_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Post a Job</a>
+      <a href="{% url 'company_edit' %}" class="btn btn-outline-secondary ms-2">Edit Profile</a>
+    </div>
+  </div>
+
+  <h4 class="mb-3">Your Job Postings</h4>
+  {% if jobs %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Title</th>
+          <th>Field</th>
+          <th>Level</th>
+          <th>Applications</th>
+          <th>Status</th>
+          <th>Posted</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for job in jobs %}
+        <tr>
+          <td><a href="{% url 'job_detail' job.pk %}" class="text-decoration-none fw-bold">{{ job.title }}</a></td>
+          <td>{{ job.field.name }}</td>
+          <td>{{ job.get_level_display }}</td>
+          <td>{{ job.applications.count }}</td>
+          <td>
+            {% if job.is_active %}
+              <span class="badge bg-success">Active</span>
+            {% else %}
+              <span class="badge bg-secondary">Expired</span>
+            {% endif %}
+          </td>
+          <td>{{ job.created_at|date:"M d, Y" }}</td>
+          <td>
+            <a href="{% url 'job_applicants' job.pk %}" class="btn btn-sm btn-outline-primary">View Applicants</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="text-center py-5">
+    <i class="bi bi-inbox display-1 text-muted"></i>
+    <p class="text-muted mt-3">No jobs posted yet.</p>
+    <a href="{% url 'job_create' %}" class="btn btn-primary">Post Your First Job</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,537 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}My Dashboard - SeraNet{% endblock %}
+
+{% block content %}
+<div class="dash-wrapper">
+  <!-- ╔══════════════════════════════════════════╗ -->
+  <!-- ║         PROFILE HEADER BANNER            ║ -->
+  <!-- ╚══════════════════════════════════════════╝ -->
+  <div class="dash-banner">
+    <div class="container">
+      <div class="dash-banner-inner">
+        <div class="dash-avatar-wrap" id="avatarWrap">
+          {% if profile.photo %}
+            <img src="{{ profile.photo.url }}" alt="Photo" class="dash-avatar" id="avatarImg">
+          {% else %}
+            <div class="dash-avatar dash-avatar-placeholder" id="avatarImg">
+              <i class="bi bi-person-fill"></i>
+            </div>
+          {% endif %}
+          <label class="dash-avatar-overlay" for="photoUpload">
+            <i class="bi bi-camera-fill"></i>
+            <span>Change</span>
+          </label>
+          <form id="photoForm" action="{% url 'upload_photo' %}" method="post" enctype="multipart/form-data" class="d-none">
+            {% csrf_token %}
+            <input type="file" id="photoUpload" name="photo" accept="image/*">
+          </form>
+        </div>
+        <div class="dash-banner-info">
+          <h1 class="dash-name" id="displayName">{{ profile.full_name|default:"Your Name" }}</h1>
+          <p class="dash-headline" id="displayHeadline">{{ profile.headline|default:"Add a professional headline" }}</p>
+          <div class="dash-meta">
+            {% if profile.location %}<span><i class="bi bi-geo-alt"></i> {{ profile.location }}</span>{% endif %}
+            <span><i class="bi bi-envelope{% if profile.email_verified %}-check text-success{% endif %}"></i> {{ user.email }}</span>
+            {% if profile.phone %}<span><i class="bi bi-phone{% if profile.phone_verified %} text-success{% endif %}"></i> {{ profile.phone }}</span>{% endif %}
+            {% if profile.languages %}<span><i class="bi bi-translate"></i> {{ profile.languages }}</span>{% endif %}
+          </div>
+        </div>
+        <div class="dash-banner-actions">
+          <button class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#personalModal">
+            <i class="bi bi-pencil"></i> Edit Info
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container dash-body">
+    <div class="row g-4">
+
+      <!-- ══ LEFT COLUMN ══ -->
+      <div class="col-lg-4">
+
+        <!-- PROFILE STRENGTH -->
+        <div class="dash-card dash-card-strength" id="strengthCard">
+          <div class="dash-card-header">
+            <h3><i class="bi bi-shield-check"></i> Profile Strength</h3>
+          </div>
+          <div class="dash-card-body">
+            <div class="strength-ring-wrap">
+              <svg class="strength-ring" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="52" class="strength-ring-bg"/>
+                <circle cx="60" cy="60" r="52" class="strength-ring-fill" id="strengthRing"
+                        style="stroke-dashoffset: {{ strength_ring_offset|default:'326' }}"/>
+              </svg>
+              <div class="strength-ring-label">
+                <span class="strength-pct" id="strengthPct">{{ strength_pct }}%</span>
+              </div>
+            </div>
+            <div class="strength-level" id="strengthLevel">
+              {% if strength_pct >= 80 %}All Star{% elif strength_pct >= 60 %}Rising Talent{% elif strength_pct >= 40 %}Intermediate{% else %}Getting Started{% endif %}
+            </div>
+            {% if strength_missing %}
+            <ul class="strength-suggestions" id="strengthSuggestions">
+              {% for item in strength_missing %}
+              <li class="strength-action" data-action="{{ item.action }}" role="button" tabindex="0">
+                <i class="bi bi-plus-circle"></i> {{ item.label }}
+              </li>
+              {% endfor %}
+            </ul>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- QUICK LINKS / SOCIAL -->
+        <div class="dash-card">
+          <div class="dash-card-header">
+            <h3><i class="bi bi-link-45deg"></i> Links</h3>
+            <button class="dash-card-edit-btn" data-bs-toggle="modal" data-bs-target="#linksModal"><i class="bi bi-pencil"></i></button>
+          </div>
+          <div class="dash-card-body">
+            <div class="dash-links-list">
+              {% if profile.github_url %}
+              <a href="{{ profile.github_url }}" target="_blank" class="dash-link-item">
+                <i class="bi bi-github"></i> GitHub
+              </a>
+              {% endif %}
+              {% if profile.linkedin_url %}
+              <a href="{{ profile.linkedin_url }}" target="_blank" class="dash-link-item">
+                <i class="bi bi-linkedin"></i> LinkedIn
+              </a>
+              {% endif %}
+              {% if profile.portfolio_url %}
+              <a href="{{ profile.portfolio_url }}" target="_blank" class="dash-link-item">
+                <i class="bi bi-globe2"></i> Portfolio
+              </a>
+              {% endif %}
+              {% if not profile.github_url and not profile.linkedin_url and not profile.portfolio_url %}
+              <p class="text-muted small mb-0">Add your links to stand out.</p>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <!-- CV / RESUME -->
+        <div class="dash-card">
+          <div class="dash-card-header">
+            <h3><i class="bi bi-file-earmark-pdf"></i> Resume / CV</h3>
+          </div>
+          <div class="dash-card-body">
+            {% if profile.cv %}
+            <div class="dash-cv-current">
+              <i class="bi bi-file-earmark-check text-success"></i>
+              <a href="{{ profile.cv.url }}" target="_blank">View Current CV</a>
+            </div>
+            {% endif %}
+            <form action="{% url 'save_cv' %}" method="post" enctype="multipart/form-data" class="mt-2 ajax-form">
+              {% csrf_token %}
+              {{ cv_form.cv }}
+              <button type="submit" class="btn btn-sm btn-outline-primary mt-2 w-100">
+                <i class="bi bi-upload"></i> {% if profile.cv %}Replace{% else %}Upload{% endif %} CV
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- RECENT APPLICATIONS -->
+        <div class="dash-card">
+          <div class="dash-card-header">
+            <h3><i class="bi bi-send"></i> Recent Applications</h3>
+          </div>
+          <div class="dash-card-body">
+            {% for app in applications %}
+            <div class="dash-app-item">
+              <a href="{% url 'job_detail' app.job.pk %}">{{ app.job.title }}</a>
+              <div class="dash-app-meta">
+                <span>{{ app.job.company.name }}</span>
+                <span class="badge badge-{{ app.status }}">{{ app.get_status_display }}</span>
+              </div>
+            </div>
+            {% empty %}
+            <p class="text-muted small mb-0">No applications yet. <a href="{% url 'job_list' %}">Browse jobs</a></p>
+            {% endfor %}
+            {% if applications %}
+            <a href="{% url 'my_applications' %}" class="dash-view-all">View all &rarr;</a>
+            {% endif %}
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ══ RIGHT COLUMN ══ -->
+      <div class="col-lg-8">
+
+        <!-- BIO / OVERVIEW -->
+        <div class="dash-card" id="bioCard">
+          <div class="dash-card-header">
+            <h3><i class="bi bi-person-lines-fill"></i> Professional Overview</h3>
+            <button class="dash-card-edit-btn" id="bioEditBtn"><i class="bi bi-pencil"></i></button>
+          </div>
+          <div class="dash-card-body">
+            <div id="bioDisplay" class="{% if not profile.bio %}d-none{% endif %}">
+              <p class="dash-bio-text">{{ profile.bio|linebreaksbr|default:"" }}</p>
+            </div>
+            <div id="bioEmpty" class="{% if profile.bio %}d-none{% endif %} dash-empty-state">
+              <i class="bi bi-chat-square-text"></i>
+              <p>Describe your professional background and what kind of projects you're looking for.</p>
+              <button class="btn btn-outline-primary btn-sm" id="bioAddBtn">Write your bio</button>
+            </div>
+            <form id="bioForm" action="{% url 'save_bio' %}" method="post" class="d-none ajax-form">
+              {% csrf_token %}
+              {{ bio_form.bio }}
+              <div class="d-flex justify-content-between align-items-center mt-2">
+                <small class="text-muted"><span id="bioCharCount">{{ profile.bio|length }}</span> / 2000</small>
+                <div>
+                  <button type="button" class="btn btn-sm btn-ghost" id="bioCancelBtn">Cancel</button>
+                  <button type="submit" class="btn btn-sm btn-primary">Save</button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- SKILLS -->
+        <div class="dash-card" id="skillsCard">
+          <div class="dash-card-header">
+            <h3><i class="bi bi-stars"></i> Skills</h3>
+            <button class="dash-card-edit-btn" id="skillsEditBtn"><i class="bi bi-pencil"></i></button>
+          </div>
+          <div class="dash-card-body">
+            <div id="skillsDisplay">
+              <div class="dash-skills-wrap" id="skillsContainer">
+                {% for skill in profile.get_skills_list %}
+                <span class="dash-skill-tag" draggable="true" data-skill="{{ skill }}">
+                  {{ skill }}
+                  <button class="dash-skill-remove d-none" data-skill="{{ skill }}">&times;</button>
+                </span>
+                {% empty %}
+                <div class="dash-empty-state" id="skillsEmpty">
+                  <i class="bi bi-lightbulb"></i>
+                  <p>Add your top skills to attract the right opportunities.</p>
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+            <div id="skillsEditor" class="d-none">
+              <div class="dash-skills-input-wrap">
+                <div class="dash-skills-tags" id="skillsTagsEditor"></div>
+                <input type="text" class="dash-skills-input" id="skillInput" placeholder="Type a skill and press Enter...">
+              </div>
+              <small class="text-muted">Drag to reorder. Press Enter or comma to add.</small>
+              <form id="skillsForm" action="{% url 'save_skills' %}" method="post" class="ajax-form">
+                {% csrf_token %}
+                <input type="hidden" name="skills" id="skillsHidden" value="{{ profile.skills }}">
+                <div class="mt-2 text-end">
+                  <button type="button" class="btn btn-sm btn-ghost" id="skillsCancelBtn">Cancel</button>
+                  <button type="submit" class="btn btn-sm btn-primary">Save Skills</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- EMPLOYMENT HISTORY -->
+        <div class="dash-card" id="employmentCard">
+          <div class="dash-card-header">
+            <h3><i class="bi bi-briefcase"></i> Employment History</h3>
+            <button class="dash-card-edit-btn" data-bs-toggle="modal" data-bs-target="#employmentModal"><i class="bi bi-plus-lg"></i></button>
+          </div>
+          <div class="dash-card-body">
+            <div id="employmentList">
+              {% for emp in employments %}
+              <div class="dash-timeline-item" data-id="{{ emp.pk }}">
+                <div class="dash-timeline-dot"></div>
+                <div class="dash-timeline-content">
+                  <div class="d-flex justify-content-between">
+                    <div>
+                      <h5 class="mb-0">{{ emp.role }}</h5>
+                      <p class="dash-timeline-company">{{ emp.company_name }}</p>
+                    </div>
+                    <div class="dash-timeline-actions">
+                      <button class="btn btn-sm btn-ghost edit-emp-btn" data-pk="{{ emp.pk }}"
+                              data-company="{{ emp.company_name }}" data-role="{{ emp.role }}"
+                              data-start="{{ emp.start_date|date:'Y-m-d' }}"
+                              data-end="{{ emp.end_date|date:'Y-m-d' }}"
+                              data-current="{{ emp.is_current|yesno:'true,false' }}"
+                              data-desc="{{ emp.description }}">
+                        <i class="bi bi-pencil"></i>
+                      </button>
+                      <form action="{% url 'delete_employment' emp.pk %}" method="post" class="d-inline ajax-form">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-ghost text-danger" onclick="return confirm('Remove this entry?')"><i class="bi bi-trash"></i></button>
+                      </form>
+                    </div>
+                  </div>
+                  <div class="dash-timeline-date">
+                    {{ emp.start_date|date:"M Y" }} &mdash;
+                    {% if emp.is_current %}Present{% elif emp.end_date %}{{ emp.end_date|date:"M Y" }}{% endif %}
+                  </div>
+                  {% if emp.description %}<p class="dash-timeline-desc">{{ emp.description }}</p>{% endif %}
+                </div>
+              </div>
+              {% empty %}
+              <div class="dash-empty-state">
+                <i class="bi bi-building"></i>
+                <p>Show your experience. Add your employment history.</p>
+                <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#employmentModal">+ Add Experience</button>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <!-- EDUCATION -->
+        <div class="dash-card" id="educationCard">
+          <div class="dash-card-header">
+            <h3><i class="bi bi-mortarboard"></i> Education</h3>
+            <button class="dash-card-edit-btn" data-bs-toggle="modal" data-bs-target="#educationModal"><i class="bi bi-plus-lg"></i></button>
+          </div>
+          <div class="dash-card-body">
+            <div id="educationList">
+              {% for edu in educations %}
+              <div class="dash-timeline-item" data-id="{{ edu.pk }}">
+                <div class="dash-timeline-dot"></div>
+                <div class="dash-timeline-content">
+                  <div class="d-flex justify-content-between">
+                    <div>
+                      <h5 class="mb-0">{{ edu.degree }}</h5>
+                      <p class="dash-timeline-company">{{ edu.institution }}{% if edu.field_of_study %} &middot; {{ edu.field_of_study }}{% endif %}</p>
+                    </div>
+                    <div class="dash-timeline-actions">
+                      <button class="btn btn-sm btn-ghost edit-edu-btn" data-pk="{{ edu.pk }}"
+                              data-institution="{{ edu.institution }}" data-degree="{{ edu.degree }}"
+                              data-field="{{ edu.field_of_study }}"
+                              data-startyear="{{ edu.start_year|default:'' }}"
+                              data-gradyear="{{ edu.graduation_year|default:'' }}"
+                              data-desc="{{ edu.description }}">
+                        <i class="bi bi-pencil"></i>
+                      </button>
+                      <form action="{% url 'delete_education' edu.pk %}" method="post" class="d-inline ajax-form">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-ghost text-danger" onclick="return confirm('Remove this entry?')"><i class="bi bi-trash"></i></button>
+                      </form>
+                    </div>
+                  </div>
+                  <div class="dash-timeline-date">
+                    {% if edu.start_year %}{{ edu.start_year }}{% endif %}
+                    {% if edu.graduation_year %}&ndash; {{ edu.graduation_year }}{% endif %}
+                  </div>
+                  {% if edu.description %}<p class="dash-timeline-desc">{{ edu.description }}</p>{% endif %}
+                </div>
+              </div>
+              {% empty %}
+              <div class="dash-empty-state">
+                <i class="bi bi-book"></i>
+                <p>Add your education and certifications.</p>
+                <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#educationModal">+ Add Education</button>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <!-- PORTFOLIO -->
+        <div class="dash-card" id="portfolioCard">
+          <div class="dash-card-header">
+            <h3><i class="bi bi-collection"></i> Portfolio</h3>
+            <button class="dash-card-edit-btn" data-bs-toggle="modal" data-bs-target="#portfolioModal"><i class="bi bi-plus-lg"></i></button>
+          </div>
+          <div class="dash-card-body">
+            <div class="dash-portfolio-grid" id="portfolioGrid">
+              {% for item in portfolio_items %}
+              <div class="dash-portfolio-card" data-id="{{ item.pk }}">
+                {% if item.item_type == 'image' and item.file %}
+                <div class="dash-portfolio-thumb" style="background-image:url('{{ item.file.url }}')"></div>
+                {% elif item.item_type == 'pdf' %}
+                <div class="dash-portfolio-thumb dash-portfolio-thumb-icon"><i class="bi bi-file-earmark-pdf"></i></div>
+                {% else %}
+                <div class="dash-portfolio-thumb dash-portfolio-thumb-icon"><i class="bi bi-link-45deg"></i></div>
+                {% endif %}
+                <div class="dash-portfolio-info">
+                  <strong>{{ item.title }}</strong>
+                  {% if item.description %}<small>{{ item.description|truncatewords:12 }}</small>{% endif %}
+                </div>
+                <form action="{% url 'delete_portfolio' item.pk %}" method="post" class="ajax-form">
+                  {% csrf_token %}
+                  <button type="submit" class="dash-portfolio-remove" onclick="return confirm('Remove?')">&times;</button>
+                </form>
+              </div>
+              {% empty %}
+              <div class="dash-empty-state w-100">
+                <i class="bi bi-images"></i>
+                <p>Showcase your best work. Upload images, PDFs, or add links.</p>
+                <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#portfolioModal">+ Add Work Sample</button>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════════════════╗ -->
+<!-- ║              MODALS                      ║ -->
+<!-- ╚══════════════════════════════════════════╝ -->
+
+<!-- Personal Info Modal -->
+<div class="modal fade" id="personalModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content dash-modal">
+      <div class="modal-header"><h5 class="modal-title">Edit Personal Info</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <form action="{% url 'save_personal_info' %}" method="post" enctype="multipart/form-data" class="ajax-form" data-reload="true">
+        {% csrf_token %}
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Full Name</label>
+              {{ personal_form.full_name }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Headline</label>
+              {{ personal_form.headline }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Location</label>
+              {{ personal_form.location }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Phone</label>
+              {{ personal_form.phone }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Experience Level</label>
+              {{ personal_form.experience_level }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Languages</label>
+              {{ personal_form.languages }}
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Links Modal -->
+<div class="modal fade" id="linksModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content dash-modal">
+      <div class="modal-header"><h5 class="modal-title">Edit Links</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <form action="{% url 'save_links' %}" method="post" class="ajax-form" data-reload="true">
+        {% csrf_token %}
+        <div class="modal-body">
+          <div class="mb-3"><label class="form-label"><i class="bi bi-github"></i> GitHub</label>{{ links_form.github_url }}</div>
+          <div class="mb-3"><label class="form-label"><i class="bi bi-linkedin"></i> LinkedIn</label>{{ links_form.linkedin_url }}</div>
+          <div class="mb-3"><label class="form-label"><i class="bi bi-globe2"></i> Portfolio</label>{{ links_form.portfolio_url }}</div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Employment Modal -->
+<div class="modal fade" id="employmentModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content dash-modal">
+      <div class="modal-header"><h5 class="modal-title" id="empModalTitle">Add Experience</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <form id="employmentForm" action="{% url 'add_employment' %}" method="post" class="ajax-form" data-reload="true">
+        {% csrf_token %}
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-6"><label class="form-label">Company</label>{{ employment_form.company_name }}</div>
+            <div class="col-md-6"><label class="form-label">Your Role</label>{{ employment_form.role }}</div>
+            <div class="col-md-4"><label class="form-label">Start Date</label>{{ employment_form.start_date }}</div>
+            <div class="col-md-4"><label class="form-label">End Date</label>{{ employment_form.end_date }}</div>
+            <div class="col-md-4 d-flex align-items-end pb-2">
+              <div class="form-check">{{ employment_form.is_current }}<label class="form-check-label ms-2">Current role</label></div>
+            </div>
+            <div class="col-12"><label class="form-label">Description</label>{{ employment_form.description }}</div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Education Modal -->
+<div class="modal fade" id="educationModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content dash-modal">
+      <div class="modal-header"><h5 class="modal-title" id="eduModalTitle">Add Education</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <form id="educationForm" action="{% url 'add_education' %}" method="post" class="ajax-form" data-reload="true">
+        {% csrf_token %}
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-6"><label class="form-label">Institution</label>{{ education_form.institution }}</div>
+            <div class="col-md-6"><label class="form-label">Degree</label>{{ education_form.degree }}</div>
+            <div class="col-md-4"><label class="form-label">Field of Study</label>{{ education_form.field_of_study }}</div>
+            <div class="col-md-4"><label class="form-label">Start Year</label>{{ education_form.start_year }}</div>
+            <div class="col-md-4"><label class="form-label">Graduation Year</label>{{ education_form.graduation_year }}</div>
+            <div class="col-12"><label class="form-label">Description</label>{{ education_form.description }}</div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Portfolio Modal -->
+<div class="modal fade" id="portfolioModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content dash-modal">
+      <div class="modal-header"><h5 class="modal-title">Add Work Sample</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <form action="{% url 'add_portfolio' %}" method="post" enctype="multipart/form-data" class="ajax-form" data-reload="true">
+        {% csrf_token %}
+        <div class="modal-body">
+          <div class="mb-3"><label class="form-label">Title</label>{{ portfolio_form.title }}</div>
+          <div class="mb-3"><label class="form-label">Type</label>{{ portfolio_form.item_type }}</div>
+          <div class="mb-3"><label class="form-label">File</label>{{ portfolio_form.file }}</div>
+          <div class="mb-3"><label class="form-label">External URL</label>{{ portfolio_form.external_url }}</div>
+          <div class="mb-3"><label class="form-label">Description</label>{{ portfolio_form.description }}</div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Toast notification -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index:1080">
+  <div id="dashToast" class="toast align-items-center text-bg-success border-0" role="alert">
+    <div class="d-flex">
+      <div class="toast-body" id="dashToastMsg">Saved!</div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/dashboard.js' %}"></script>
+{% endblock %}

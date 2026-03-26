@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Applicants for {{ job.title }} - SeraNet{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'company_dashboard' %}">Dashboard</a></li>
+      <li class="breadcrumb-item active">Applicants for {{ job.title }}</li>
+    </ol>
+  </nav>
+
+  <h2 class="mb-4">Applicants for "{{ job.title }}"</h2>
+  {% if applicants %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Applicant</th>
+          <th>Experience</th>
+          <th>Skills</th>
+          <th>Cover Letter</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for app in applicants %}
+        <tr>
+          <td>
+            <strong>{{ app.user.profile.full_name|default:app.user.email }}</strong>
+            <br><small class="text-muted">{{ app.user.email }}</small>
+            {% if app.user.profile.cv %}
+              <br><a href="{{ app.user.profile.cv.url }}" target="_blank" class="small"><i class="bi bi-file-earmark-pdf"></i> CV</a>
+            {% endif %}
+          </td>
+          <td>{{ app.user.profile.get_experience_level_display|default:"-" }}</td>
+          <td>
+            {% for skill in app.user.profile.get_skills_list %}
+              <span class="badge bg-light text-dark">{{ skill }}</span>
+            {% empty %}
+              <span class="text-muted">-</span>
+            {% endfor %}
+          </td>
+          <td>{{ app.cover_letter|truncatewords:20|default:"-" }}</td>
+          <td>
+            <span class="badge bg-{% if app.status == 'accepted' %}success{% elif app.status == 'rejected' %}danger{% elif app.status == 'pending' %}warning{% else %}info{% endif %}">
+              {{ app.get_status_display }}
+            </span>
+          </td>
+          <td>
+            <form method="post" class="d-inline">
+              {% csrf_token %}
+              <input type="hidden" name="application_id" value="{{ app.pk }}">
+              <select name="status" class="form-select form-select-sm d-inline-block w-auto">
+                <option value="applied" {% if app.status == 'applied' %}selected{% endif %}>Applied</option>
+                <option value="pending" {% if app.status == 'pending' %}selected{% endif %}>Under Review</option>
+                <option value="accepted" {% if app.status == 'accepted' %}selected{% endif %}>Accepted</option>
+                <option value="rejected" {% if app.status == 'rejected' %}selected{% endif %}>Rejected</option>
+              </select>
+              <button type="submit" class="btn btn-sm btn-outline-primary ms-1">Update</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="text-center py-5">
+    <i class="bi bi-people display-1 text-muted"></i>
+    <p class="text-muted mt-3">No applicants yet.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

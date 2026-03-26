@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Browse Jobs - SeraNet{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <h2 class="mb-4">Browse Jobs</h2>
+  <div class="row">
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+          <h6 class="card-title mb-3">Filters</h6>
+          <form method="get">
+            <div class="mb-3">
+              <label class="form-label small">Search</label>
+              <input type="text" name="q" class="form-control form-control-sm" value="{{ search }}" placeholder="Keyword...">
+            </div>
+            <div class="mb-3">
+              <label class="form-label small">Field</label>
+              <select name="field" class="form-select form-select-sm">
+                <option value="">All Fields</option>
+                {% for f in fields %}
+                <option value="{{ f.pk }}" {% if request.GET.field == f.pk|stringformat:"d" %}selected{% endif %}>{{ f.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small">Level</label>
+              <select name="level" class="form-select form-select-sm">
+                <option value="">All Levels</option>
+                <option value="entry" {% if request.GET.level == "entry" %}selected{% endif %}>Entry Level</option>
+                <option value="junior" {% if request.GET.level == "junior" %}selected{% endif %}>Junior</option>
+                <option value="mid" {% if request.GET.level == "mid" %}selected{% endif %}>Mid-Level</option>
+                <option value="senior" {% if request.GET.level == "senior" %}selected{% endif %}>Senior</option>
+                <option value="expert" {% if request.GET.level == "expert" %}selected{% endif %}>Expert</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small">Employment Type</label>
+              <select name="employment_type" class="form-select form-select-sm">
+                <option value="">All Types</option>
+                <option value="full_time" {% if request.GET.employment_type == "full_time" %}selected{% endif %}>Full-time</option>
+                <option value="part_time" {% if request.GET.employment_type == "part_time" %}selected{% endif %}>Part-time</option>
+                <option value="contract" {% if request.GET.employment_type == "contract" %}selected{% endif %}>Contract</option>
+                <option value="internship" {% if request.GET.employment_type == "internship" %}selected{% endif %}>Internship</option>
+                <option value="temporary" {% if request.GET.employment_type == "temporary" %}selected{% endif %}>Temporary</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small">Work Mode</label>
+              <select name="work_mode" class="form-select form-select-sm">
+                <option value="">All Modes</option>
+                <option value="onsite" {% if request.GET.work_mode == "onsite" %}selected{% endif %}>On-site</option>
+                <option value="remote" {% if request.GET.work_mode == "remote" %}selected{% endif %}>Remote</option>
+                <option value="hybrid" {% if request.GET.work_mode == "hybrid" %}selected{% endif %}>Hybrid</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small">Location</label>
+              {{ filter.form.location }}
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm w-100">Apply Filters</button>
+            <a href="{% url 'job_list' %}" class="btn btn-outline-secondary btn-sm w-100 mt-2">Clear</a>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-9">
+      {% for job in jobs %}
+      <div class="card mb-3 border-0 shadow-sm">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <h5 class="mb-1">
+                <a href="{% url 'job_detail' job.pk %}" class="text-decoration-none text-dark">{{ job.title }}</a>
+                {% if job.is_featured and job.featured_paid %}<span class="badge ms-1" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff"><i class="bi bi-star-fill"></i> Featured</span>{% endif %}
+                {% if job.is_verified %}<span class="badge bg-success ms-1"><i class="bi bi-patch-check-fill"></i></span>{% endif %}
+              </h5>
+              <p class="text-muted mb-1">
+                <a href="{% url 'company_detail' job.company.slug %}" class="text-decoration-none text-muted">{{ job.company.name }}</a>
+              </p>
+            </div>
+            <small class="text-muted">{{ job.created_at|timesince }} ago</small>
+          </div>
+          <p class="mb-2">
+            <i class="bi bi-geo-alt"></i> {{ job.location }}
+            &middot; <i class="bi bi-clock"></i> {{ job.get_employment_type_display }}
+            &middot; {{ job.get_work_mode_display }}
+          </p>
+          <span class="badge bg-primary">{{ job.get_level_display }}</span>
+          <span class="text-muted ms-2">{{ job.salary_display }}</span>
+        </div>
+      </div>
+      {% empty %}
+      <div class="text-center py-5">
+        <i class="bi bi-search display-1 text-muted"></i>
+        <p class="text-muted mt-3">No jobs match your criteria.</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
