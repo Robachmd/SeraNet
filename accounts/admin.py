@@ -1,7 +1,44 @@
+from django import forms
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
+from django.contrib.auth.forms import ReadOnlyPasswordHashField
 
 from .models import CustomUser, Profile, Employment, Education, PortfolioItem
+
+
+class CustomUserCreationForm(forms.ModelForm):
+    password1 = forms.CharField(label="Password", widget=forms.PasswordInput)
+    password2 = forms.CharField(label="Confirm password", widget=forms.PasswordInput)
+
+    class Meta:
+        model = CustomUser
+        fields = ("email", "role")
+
+    def clean_password2(self):
+        p1 = self.cleaned_data.get("password1")
+        p2 = self.cleaned_data.get("password2")
+        if p1 and p2 and p1 != p2:
+            raise forms.ValidationError("Passwords do not match.")
+        return p2
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        user.set_password(self.cleaned_data["password1"])
+        if commit:
+            user.save()
+        return user
+
+
+class CustomUserChangeForm(forms.ModelForm):
+    password = ReadOnlyPasswordHashField(
+        label="Password",
+        help_text='Raw passwords are not stored, so there is no way to see this user\'s password, '
+                  'but you can change the password using <a href="../password/">this form</a>.',
+    )
+
+    class Meta:
+        model = CustomUser
+        fields = ("email", "role", "password", "is_active", "is_staff", "is_superuser", "groups", "user_permissions")
 
 
 class ProfileInline(admin.StackedInline):
@@ -11,6 +48,9 @@ class ProfileInline(admin.StackedInline):
 
 @admin.register(CustomUser)
 class CustomUserAdmin(BaseUserAdmin):
+    form = CustomUserChangeForm
+    add_form = CustomUserCreationForm
+
     list_display = ("email", "role", "is_active", "is_staff", "date_joined")
     list_filter = ("role", "is_active", "is_staff")
     search_fields = ("email",)
