@@ -1,0 +1,53 @@
+{# Shared GET filter fields for job list — used inside a <form method="get"> #}
+<div class="mb-3">
+  <label class="form-label small fw-semibold">Search</label>
+  <input type="text" name="q" class="form-control" value="{{ search }}" placeholder="Keyword…" autocomplete="off">
+</div>
+<div class="mb-3">
+  <label class="form-label small fw-semibold">Field</label>
+  <select name="field" class="form-select">
+    <option value="">All Fields</option>
+    {% for f in fields %}
+    <option value="{{ f.pk }}" {% if request.GET.field == f.pk|stringformat:"d" %}selected{% endif %}>{{ f.name }}</option>
+    {% endfor %}
+  </select>
+</div>
+<div class="mb-3">
+  <label class="form-label small fw-semibold">Level</label>
+  <select name="level" class="form-select">
+    <option value="">All Levels</option>
+    <option value="entry" {% if request.GET.level == "entry" %}selected{% endif %}>Entry Level</option>
+    <option value="junior" {% if request.GET.level == "junior" %}selected{% endif %}>Junior</option>
+    <option value="mid" {% if request.GET.level == "mid" %}selected{% endif %}>Mid-Level</option>
+    <option value="senior" {% if request.GET.level == "senior" %}selected{% endif %}>Senior</option>
+    <option value="expert" {% if request.GET.level == "expert" %}selected{% endif %}>Expert</option>
+  </select>
+</div>
+<div class="mb-3">
+  <label class="form-label small fw-semibold">Employment Type</label>
+  <select name="employment_type" class="form-select">
+    <option value="">All Types</option>
+    <option value="full_time" {% if request.GET.employment_type == "full_time" %}selected{% endif %}>Full-time</option>
+    <option value="part_time" {% if request.GET.employment_type == "part_time" %}selected{% endif %}>Part-time</option>
+    <option value="contract" {% if request.GET.employment_type == "contract" %}selected{% endif %}>Contract</option>
+    <option value="internship" {% if request.GET.employment_type == "internship" %}selected{% endif %}>Internship</option>
+    <option value="temporary" {% if request.GET.employment_type == "temporary" %}selected{% endif %}>Temporary</option>
+  </select>
+</div>
+<div class="mb-3">
+  <label class="form-label small fw-semibold">Work Mode</label>
+  <select name="work_mode" class="form-select">
+    <option value="">All Modes</option>
+    <option value="onsite" {% if request.GET.work_mode == "onsite" %}selected{% endif %}>On-site</option>
+    <option value="remote" {% if request.GET.work_mode == "remote" %}selected{% endif %}>Remote</option>
+    <option value="hybrid" {% if request.GET.work_mode == "hybrid" %}selected{% endif %}>Hybrid</option>
+  </select>
+</div>
+<div class="mb-3">
+  <label class="form-label small fw-semibold">Location</label>
+  {{ filter.form.location }}
+</div>
+<div class="d-grid gap-2">
+  <button type="submit" class="btn btn-primary">Apply filters</button>
+  <a href="{% url 'job_list' %}" class="btn btn-outline-secondary">Clear all</a>
+</div>

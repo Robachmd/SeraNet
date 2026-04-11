@@ -3,19 +3,19 @@
 {% block title %}Company Dashboard - SeraNet{% endblock %}
 
 {% block content %}
-<div class="container py-5">
-  <div class="d-flex justify-content-between align-items-center mb-4">
+<div class="container-fluid px-3 px-lg-4 app-page py-3 py-lg-4 pb-5">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-stretch align-items-md-center gap-3 mb-4">
     <div>
-      <h2>{{ company.name }}</h2>
+      <h1 class="h3 fw-semibold mb-2">{{ company.name }}</h1>
       {% if company.is_verified %}
-        <span class="badge bg-success"><i class="bi bi-patch-check-fill"></i> Verified Company</span>
+        <span class="badge rounded-pill bg-success-subtle text-success-emphasis border border-success-subtle"><i class="bi bi-patch-check-fill" aria-hidden="true"></i> Verified company</span>
       {% else %}
-        <span class="badge bg-secondary">Pending Verification</span>
+        <span class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle">Pending verification</span>
       {% endif %}
     </div>
-    <div>
-      <a href="{% url 'job_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Post a Job</a>
-      <a href="{% url 'company_edit' %}" class="btn btn-outline-secondary ms-2">Edit Profile</a>
+    <div class="d-grid d-sm-flex gap-2 flex-shrink-0">
+      <a href="{% url 'job_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg" aria-hidden="true"></i> Post a job</a>
+      <a href="{% url 'company_edit' %}" class="btn btn-outline-secondary">Edit profile</a>
     </div>
   </div>
 

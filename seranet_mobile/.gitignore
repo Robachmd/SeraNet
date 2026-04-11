@@ -1,0 +1,10 @@
+# Local API config (keep .env.example committed)
+assets/env/.env
+
+# Flutter
+.dart_tool/
+.packages
+build/
+*.iml
+.idea/
+*.lock

@@ -1,85 +1,188 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="light">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>{% block title %}SeraNet{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <link href="{% static 'css/style.css' %}" rel="stylesheet">
 </head>
-<body class="d-flex flex-column min-vh-100">
+<body class="app-body d-flex flex-column min-vh-100">
+  <a class="visually-hidden-focusable position-absolute top-0 start-0 z-3 m-2 btn btn-sm btn-light shadow" href="#main-content">Skip to content</a>
 
-  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-    <div class="container">
-      <a class="navbar-brand fw-bold" href="{% url 'home' %}">
-        <i class="bi bi-briefcase-fill me-2"></i>SeraNet
-      </a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse" id="navMain">
-        <ul class="navbar-nav me-auto">
-          <li class="nav-item">
-            <a class="nav-link" href="{% url 'job_list' %}">Browse Jobs</a>
-          </li>
-        </ul>
-        <ul class="navbar-nav">
-          {% if user.is_authenticated %}
-            {% if user.role == 'company' %}
+  <header class="app-topnav sticky-top">
+    <nav class="navbar navbar-expand-lg navbar-light border-bottom shadow-sm">
+      <div class="container-fluid px-3 px-lg-4">
+        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="{% url 'home' %}">
+          <span class="app-brand-mark"><i class="bi bi-briefcase-fill" aria-hidden="true"></i></span>
+          <span>SeraNet</span>
+        </a>
+        <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#appNavDrawer" aria-controls="appNavDrawer" aria-label="Open menu">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMainDesktop">
+          <ul class="navbar-nav me-auto gap-lg-1">
+            <li class="nav-item">
+              <a class="nav-link rounded px-lg-3" href="{% url 'job_list' %}"><i class="bi bi-search d-lg-none me-2"></i>Browse jobs</a>
+            </li>
+          </ul>
+          <ul class="navbar-nav gap-lg-1 align-items-lg-center">
+            {% if user.is_authenticated %}
+              {% if user.role == 'company' %}
+                <li class="nav-item">
+                  <a class="nav-link rounded px-lg-3" href="{% url 'company_dashboard' %}">Company</a>
+                </li>
+              {% elif user.role == 'job_seeker' %}
+                <li class="nav-item">
+                  <a class="nav-link rounded px-lg-3" href="{% url 'seeker_dashboard' %}">Dashboard</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link rounded px-lg-3" href="{% url 'my_applications' %}">Applications</a>
+                </li>
+              {% endif %}
+              {% if user.is_staff %}
+                <li class="nav-item">
+                  <a class="nav-link rounded px-lg-3" href="{% url 'admin:index' %}">Admin</a>
+                </li>
+              {% endif %}
               <li class="nav-item">
-                <a class="nav-link" href="{% url 'company_dashboard' %}">Company Dashboard</a>
+                <a class="nav-link rounded px-lg-3 text-danger" href="{% url 'logout' %}">Log out</a>
               </li>
-            {% elif user.role == 'job_seeker' %}
+            {% else %}
               <li class="nav-item">
-                <a class="nav-link" href="{% url 'seeker_dashboard' %}">My Dashboard</a>
+                <a class="nav-link rounded px-lg-3" href="{% url 'login' %}">Log in</a>
               </li>
               <li class="nav-item">
-                <a class="nav-link" href="{% url 'my_applications' %}">Applications</a>
+                <a class="btn btn-primary btn-sm px-3 ms-lg-2" href="{% url 'register' %}">Sign up</a>
               </li>
             {% endif %}
-            {% if user.is_staff %}
-              <li class="nav-item">
-                <a class="nav-link" href="{% url 'admin:index' %}">Admin</a>
-              </li>
-            {% endif %}
-            <li class="nav-item">
-              <a class="nav-link" href="{% url 'logout' %}">Logout</a>
-            </li>
-          {% else %}
-            <li class="nav-item">
-              <a class="nav-link" href="{% url 'login' %}">Login</a>
-            </li>
-            <li class="nav-item">
-              <a class="btn btn-outline-light btn-sm ms-2 mt-1" href="{% url 'register' %}">Sign Up</a>
-            </li>
-          {% endif %}
-        </ul>
+          </ul>
+        </div>
       </div>
+    </nav>
+  </header>
+
+  {# Full navigation for small screens + duplicate links for consistency #}
+  <div class="offcanvas offcanvas-end app-offcanvas" tabindex="-1" id="appNavDrawer" aria-labelledby="appNavDrawerLabel">
+    <div class="offcanvas-header border-bottom">
+      <h2 class="offcanvas-title h5 mb-0" id="appNavDrawerLabel">Menu</h2>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
     </div>
-  </nav>
+    <div class="offcanvas-body d-flex flex-column gap-1">
+      <a class="app-drawer-link" data-bs-dismiss="offcanvas" href="{% url 'home' %}"><i class="bi bi-house-door"></i> Home</a>
+      <a class="app-drawer-link" data-bs-dismiss="offcanvas" href="{% url 'job_list' %}"><i class="bi bi-search"></i> Browse jobs</a>
+      {% if user.is_authenticated %}
+        {% if user.role == 'company' %}
+          <a class="app-drawer-link" data-bs-dismiss="offcanvas" href="{% url 'company_dashboard' %}"><i class="bi bi-building"></i> Company dashboard</a>
+          <a class="app-drawer-link" data-bs-dismiss="offcanvas" href="{% url 'job_create' %}"><i class="bi bi-plus-circle"></i> Post a job</a>
+        {% elif user.role == 'job_seeker' %}
+          <a class="app-drawer-link" data-bs-dismiss="offcanvas" href="{% url 'seeker_dashboard' %}"><i class="bi bi-speedometer2"></i> My dashboard</a>
+          <a class="app-drawer-link" data-bs-dismiss="offcanvas" href="{% url 'my_applications' %}"><i class="bi bi-inboxes"></i> Applications</a>
+        {% endif %}
+        {% if user.is_staff %}
+          <a class="app-drawer-link" data-bs-dismiss="offcanvas" href="{% url 'admin:index' %}"><i class="bi bi-shield-lock"></i> Admin</a>
+        {% endif %}
+        <hr class="my-2">
+        <a class="app-drawer-link text-danger" data-bs-dismiss="offcanvas" href="{% url 'logout' %}"><i class="bi bi-box-arrow-right"></i> Log out</a>
+      {% else %}
+        <hr class="my-2">
+        <a class="app-drawer-link" data-bs-dismiss="offcanvas" href="{% url 'login' %}"><i class="bi bi-box-arrow-in-right"></i> Log in</a>
+        <a class="btn btn-primary mt-2" data-bs-dismiss="offcanvas" href="{% url 'register' %}">Create account</a>
+      {% endif %}
+    </div>
+  </div>
 
   {% if messages %}
-  <div class="container mt-3">
+  <div class="container-fluid px-3 px-lg-4 mt-3 app-messages">
     {% for message in messages %}
-    <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm" role="alert">
       {{ message }}
-      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Dismiss"></button>
     </div>
     {% endfor %}
   </div>
   {% endif %}
 
-  <main class="flex-grow-1">
+  <main id="main-content" class="flex-grow-1 app-main">
     {% block content %}{% endblock %}
   </main>
 
-  <footer class="bg-dark text-light py-4 mt-5">
-    <div class="container text-center">
-      <p class="mb-0">&copy; 2026 SeraNet. All rights reserved.</p>
+  <footer class="app-footer border-top mt-auto">
+    <div class="container-fluid px-3 px-lg-4 py-4 text-center text-md-start">
+      <div class="row align-items-center gy-2">
+        <div class="col-md-6">
+          <p class="mb-0 small text-secondary">&copy; {% now "Y" %} SeraNet. Ethiopia&apos;s job marketplace.</p>
+        </div>
+        <div class="col-md-6 text-md-end">
+          <a class="small text-secondary text-decoration-none me-3" href="{% url 'job_list' %}">Browse jobs</a>
+          {% if not user.is_authenticated %}
+          <a class="small text-secondary text-decoration-none" href="{% url 'register' %}">Sign up</a>
+          {% endif %}
+        </div>
+      </div>
     </div>
   </footer>
+
+  {# Mobile primary navigation — thumb zone #}
+  <nav class="app-bottom-nav d-lg-none" aria-label="Primary">
+    <a href="{% url 'home' %}" class="app-bottom-nav__item" data-app-nav="/">
+      <i class="bi bi-house-door-fill" aria-hidden="true"></i>
+      <span>Home</span>
+    </a>
+    <a href="{% url 'job_list' %}" class="app-bottom-nav__item" data-app-nav="/jobs">
+      <i class="bi bi-search" aria-hidden="true"></i>
+      <span>Jobs</span>
+    </a>
+    {% if user.is_authenticated %}
+      {% if user.role == 'job_seeker' %}
+        <a href="{% url 'my_applications' %}" class="app-bottom-nav__item" data-app-nav="/applications">
+          <i class="bi bi-inboxes" aria-hidden="true"></i>
+          <span>Applied</span>
+        </a>
+        <a href="{% url 'seeker_dashboard' %}" class="app-bottom-nav__item" data-app-nav="/accounts">
+          <i class="bi bi-person-circle" aria-hidden="true"></i>
+          <span>Profile</span>
+        </a>
+      {% elif user.role == 'company' %}
+        <a href="{% url 'company_dashboard' %}" class="app-bottom-nav__item" data-app-nav="/company">
+          <i class="bi bi-building" aria-hidden="true"></i>
+          <span>Company</span>
+        </a>
+        <a href="{% url 'job_create' %}" class="app-bottom-nav__item" data-app-nav="/jobs/create">
+          <i class="bi bi-plus-circle" aria-hidden="true"></i>
+          <span>Post</span>
+        </a>
+      {% else %}
+        {% if user.is_staff %}
+        <a href="{% url 'admin:index' %}" class="app-bottom-nav__item">
+          <i class="bi bi-shield-lock" aria-hidden="true"></i>
+          <span>Admin</span>
+        </a>
+        {% endif %}
+        <button type="button" class="app-bottom-nav__item app-bottom-nav__item--btn" data-bs-toggle="offcanvas" data-bs-target="#appNavDrawer" aria-label="Open menu">
+          <i class="bi bi-grid" aria-hidden="true"></i>
+          <span>Menu</span>
+        </button>
+      {% endif %}
+    {% else %}
+      <a href="{% url 'login' %}" class="app-bottom-nav__item" data-app-nav="/accounts/login">
+        <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
+        <span>Log in</span>
+      </a>
+      <a href="{% url 'register' %}" class="app-bottom-nav__item" data-app-nav="/accounts/register">
+        <i class="bi bi-person-plus" aria-hidden="true"></i>
+        <span>Sign up</span>
+      </a>
+    {% endif %}
+  </nav>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="{% static 'js/main.js' %}"></script>

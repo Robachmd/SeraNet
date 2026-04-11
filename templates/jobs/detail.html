@@ -3,101 +3,110 @@
 {% block title %}{{ job.title }} - SeraNet{% endblock %}
 
 {% block content %}
-<div class="container py-5">
-  <div class="row">
-    <div class="col-md-8">
-      <nav aria-label="breadcrumb">
-        <ol class="breadcrumb">
+<div class="container-fluid px-3 px-lg-4 app-page py-3 py-lg-4 pb-5">
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <nav aria-label="breadcrumb" class="small mb-3 overflow-x-auto app-breadcrumb-scroll">
+        <ol class="breadcrumb flex-nowrap mb-0">
           <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
-          <li class="breadcrumb-item"><a href="{% url 'jobs_by_field' job.field.slug %}">{{ job.field.name }}</a></li>
-          <li class="breadcrumb-item"><a href="{% url 'jobs_by_department' job.field.slug job.department.slug %}">{{ job.department.name }}</a></li>
-          <li class="breadcrumb-item active">{{ job.title }}</li>
+          <li class="breadcrumb-item text-truncate" style="max-width:8rem"><a href="{% url 'jobs_by_field' job.field.slug %}">{{ job.field.name }}</a></li>
+          <li class="breadcrumb-item text-truncate" style="max-width:8rem"><a href="{% url 'jobs_by_department' job.field.slug job.department.slug %}">{{ job.department.name }}</a></li>
+          <li class="breadcrumb-item active text-truncate" style="max-width:10rem" aria-current="page">{{ job.title }}</li>
         </ol>
       </nav>
 
-      <div class="d-flex align-items-center flex-wrap gap-2 mb-3">
-        <h2 class="mb-0 me-2">{{ job.title }}</h2>
-        {% if job.is_featured and job.featured_paid %}
-          <span class="badge" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff"><i class="bi bi-star-fill"></i> Featured</span>
-        {% endif %}
-        {% if job.is_verified %}
-          <span class="badge bg-success"><i class="bi bi-patch-check-fill"></i> Verified</span>
-        {% endif %}
+      <div class="d-flex align-items-start flex-wrap gap-2 mb-3">
+        <h1 class="h3 fw-semibold mb-0 flex-grow-1">{{ job.title }}</h1>
+        <div class="d-flex flex-wrap gap-1">
+          {% if job.is_featured and job.featured_paid %}
+          <span class="badge rounded-pill app-badge-featured align-self-start"><i class="bi bi-star-fill" aria-hidden="true"></i> Featured</span>
+          {% endif %}
+          {% if job.is_verified %}
+          <span class="badge rounded-pill bg-success-subtle text-success-emphasis border border-success-subtle align-self-start"><i class="bi bi-patch-check-fill" aria-hidden="true"></i> Verified</span>
+          {% endif %}
+        </div>
       </div>
 
-      <p class="text-muted mb-1">
-        <a href="{% url 'company_detail' job.company.slug %}" class="text-decoration-none">{{ job.company.name }}</a>
-        {% if job.company.is_verified %}<i class="bi bi-patch-check-fill text-success"></i>{% endif %}
+      <p class="text-secondary mb-1">
+        <a href="{% url 'company_detail' job.company.slug %}" class="text-decoration-none fw-medium text-body">{{ job.company.name }}</a>
+        {% if job.company.is_verified %}<i class="bi bi-patch-check-fill text-success ms-1" title="Verified company"></i>{% endif %}
       </p>
-      <p class="mb-4">
-        <i class="bi bi-geo-alt"></i> {{ job.location }}
-        &middot; <i class="bi bi-clock"></i> {{ job.get_employment_type_display }}
-        &middot; {{ job.get_work_mode_display }}
-        &middot; Posted {{ job.created_at|timesince }} ago
+      <p class="small text-secondary mb-4">
+        <span class="d-inline-flex align-items-center gap-1"><i class="bi bi-geo-alt" aria-hidden="true"></i>{{ job.location }}</span>
+        <span class="d-none d-sm-inline"> · </span>
+        <span class="d-block d-sm-inline"><i class="bi bi-clock me-1" aria-hidden="true"></i>{{ job.get_employment_type_display }} · {{ job.get_work_mode_display }}</span>
+        <span class="d-block d-sm-inline mt-1 mt-sm-0"> · Posted {{ job.created_at|timesince }} ago</span>
       </p>
 
-      <div class="card border-0 shadow-sm mb-4">
-        <div class="card-body">
-          <h5>Description</h5>
-          <div>{{ job.description|linebreaks }}</div>
+      <div class="card border-0 shadow-sm app-surface-card mb-4">
+        <div class="card-body p-3 p-md-4">
+          <h2 class="h5 fw-semibold mb-3">Description</h2>
+          <div class="job-prose text-secondary">{{ job.description|linebreaks }}</div>
         </div>
       </div>
 
       {% if job.requirements %}
-      <div class="card border-0 shadow-sm mb-4">
-        <div class="card-body">
-          <h5>Requirements</h5>
-          <div>{{ job.requirements|linebreaks }}</div>
+      <div class="card border-0 shadow-sm app-surface-card mb-4">
+        <div class="card-body p-3 p-md-4">
+          <h2 class="h5 fw-semibold mb-3">Requirements</h2>
+          <div class="job-prose text-secondary">{{ job.requirements|linebreaks }}</div>
         </div>
       </div>
       {% endif %}
     </div>
 
-    <div class="col-md-4">
-      <div class="card border-0 shadow-sm mb-4">
-        <div class="card-body">
-          <h6>Job Details</h6>
-          <table class="table table-borderless table-sm mb-0">
-            <tr><td class="text-muted">Level</td><td>{{ job.get_level_display }}</td></tr>
-            <tr><td class="text-muted">Type</td><td>{{ job.get_employment_type_display }}</td></tr>
-            <tr><td class="text-muted">Work Mode</td><td>{{ job.get_work_mode_display }}</td></tr>
-            <tr><td class="text-muted">Salary</td><td>{{ job.salary_display }}</td></tr>
-            <tr><td class="text-muted">Field</td><td>{{ job.field.name }}</td></tr>
-            <tr><td class="text-muted">Department</td><td>{{ job.department.name }}</td></tr>
-            <tr><td class="text-muted">Expires</td><td>{{ job.expires_at|date:"M d, Y" }}</td></tr>
-          </table>
+    <aside class="col-lg-4">
+      <div class="app-job-detail-aside d-flex flex-column gap-3">
+        <div class="card border-0 shadow-sm app-surface-card">
+          <div class="card-body p-3 p-md-4">
+            <h2 class="h6 text-uppercase text-secondary letter-spacing small mb-3">Job details</h2>
+            <table class="table table-borderless table-sm mb-0 app-detail-table">
+              <tbody>
+                <tr><th scope="row">Level</th><td>{{ job.get_level_display }}</td></tr>
+                <tr><th scope="row">Type</th><td>{{ job.get_employment_type_display }}</td></tr>
+                <tr><th scope="row">Work mode</th><td>{{ job.get_work_mode_display }}</td></tr>
+                <tr><th scope="row">Salary</th><td class="fw-medium">{{ job.salary_display }}</td></tr>
+                <tr><th scope="row">Field</th><td>{{ job.field.name }}</td></tr>
+                <tr><th scope="row">Department</th><td>{{ job.department.name }}</td></tr>
+                <tr><th scope="row">Expires</th><td>{{ job.expires_at|date:"M d, Y" }}</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
 
-      {% if user.is_authenticated and user.role == 'job_seeker' %}
-      <div class="d-grid gap-2 mb-3">
-        {% if has_applied %}
-          <button class="btn btn-success" disabled><i class="bi bi-check-circle"></i> Applied</button>
-        {% else %}
-          <form method="post" action="{% url 'apply' job.pk %}">
-            {% csrf_token %}
-            <div class="mb-2">
-              <textarea name="cover_letter" class="form-control" rows="3" placeholder="Optional cover letter..."></textarea>
-            </div>
-            <button type="submit" class="btn btn-primary w-100"><i class="bi bi-send"></i> Apply Now</button>
-          </form>
+        {% if user.is_authenticated and user.role == 'job_seeker' %}
+        <div class="card border-0 shadow-sm app-surface-card app-job-cta">
+          <div class="card-body p-3 p-md-4 d-grid gap-2">
+            {% if has_applied %}
+            <button type="button" class="btn btn-success" disabled><i class="bi bi-check-circle" aria-hidden="true"></i> Applied</button>
+            {% else %}
+            <form method="post" action="{% url 'apply' job.pk %}" class="d-grid gap-2">
+              {% csrf_token %}
+              <label class="form-label small mb-0 text-secondary" for="cover_letter">Cover letter <span class="fw-normal">(optional)</span></label>
+              <textarea id="cover_letter" name="cover_letter" class="form-control" rows="3" placeholder="Introduce yourself or highlight fit for this role…"></textarea>
+              <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-send" aria-hidden="true"></i> Apply now</button>
+            </form>
+            {% endif %}
+
+            <form method="post" action="{% url 'toggle_save' job.pk %}" class="mt-1">
+              {% csrf_token %}
+              {% if has_saved %}
+              <button type="submit" class="btn btn-outline-danger w-100"><i class="bi bi-bookmark-fill" aria-hidden="true"></i> Remove from saved</button>
+              {% else %}
+              <button type="submit" class="btn btn-outline-primary w-100"><i class="bi bi-bookmark" aria-hidden="true"></i> Save job</button>
+              {% endif %}
+            </form>
+          </div>
+        </div>
+        {% elif not user.is_authenticated %}
+        <div class="card border-0 shadow-sm app-surface-card app-job-cta">
+          <div class="card-body p-3 p-md-4 d-grid">
+            <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-primary btn-lg"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Log in to apply</a>
+          </div>
+        </div>
         {% endif %}
-
-        <form method="post" action="{% url 'toggle_save' job.pk %}">
-          {% csrf_token %}
-          {% if has_saved %}
-            <button type="submit" class="btn btn-outline-danger w-100"><i class="bi bi-bookmark-fill"></i> Unsave</button>
-          {% else %}
-            <button type="submit" class="btn btn-outline-primary w-100"><i class="bi bi-bookmark"></i> Save Job</button>
-          {% endif %}
-        </form>
       </div>
-      {% elif not user.is_authenticated %}
-      <div class="d-grid">
-        <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-primary"><i class="bi bi-box-arrow-in-right"></i> Login to Apply</a>
-      </div>
-      {% endif %}
-    </div>
+    </aside>
   </div>
 </div>
 {% endblock %}
