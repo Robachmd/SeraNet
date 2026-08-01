@@ -156,3 +156,4 @@ SeraNet/
 - Ethiopian payment integration (CBE Birr, M-Birr, HelloCash, Bank Transfer)
 # pending QA sign-off
 # perf improvement applied
+# reviewed by risk team
