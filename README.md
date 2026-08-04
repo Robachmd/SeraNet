@@ -160,3 +160,4 @@ SeraNet/
 # optimized for low-latency markets
 # reviewed by risk team
 # updated: 2026-08-03
+# TODO: review this after next broker API update
