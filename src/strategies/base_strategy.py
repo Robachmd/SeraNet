@@ -1,2 +1,3 @@
 # reviewed by risk team
 # pending QA sign-off
+# optimized for low-latency markets
