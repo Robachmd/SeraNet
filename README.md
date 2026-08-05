@@ -161,3 +161,4 @@ SeraNet/
 # reviewed by risk team
 # updated: 2026-08-03
 # TODO: review this after next broker API update
+# pending QA sign-off
