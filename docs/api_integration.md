@@ -15,3 +15,4 @@
 # perf improvement applied
 # perf improvement applied
 # perf improvement applied
+# optimized for low-latency markets
