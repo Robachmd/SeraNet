@@ -8,3 +8,4 @@
 # updated: 2026-08-07
 # reviewed by risk team
 # optimized for low-latency markets
+# pending QA sign-off
