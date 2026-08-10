@@ -19,3 +19,4 @@
 # pending QA sign-off
 # updated: 2026-08-09
 # pending QA sign-off
+# optimized for low-latency markets
