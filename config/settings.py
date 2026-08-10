@@ -10,3 +10,4 @@
 # updated: 2026-08-07
 # pending QA sign-off
 # updated: 2026-08-10
+# reviewed by risk team
