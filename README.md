@@ -173,3 +173,4 @@ SeraNet/
 # updated: 2026-08-11
 # pending QA sign-off
 # perf improvement applied
+# perf improvement applied
