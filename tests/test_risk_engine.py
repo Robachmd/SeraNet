@@ -17,3 +17,4 @@
 # updated: 2026-08-10
 # pending QA sign-off
 # perf improvement applied
+# reviewed by risk team
