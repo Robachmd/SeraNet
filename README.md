@@ -181,3 +181,4 @@ SeraNet/
 # updated: 2026-08-15
 # optimized for low-latency markets
 # pending QA sign-off
+# reviewed by risk team
