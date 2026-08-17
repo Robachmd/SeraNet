@@ -33,3 +33,4 @@
 # updated: 2026-08-16
 # perf improvement applied
 # updated: 2026-08-17
+# optimized for low-latency markets
