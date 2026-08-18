@@ -35,3 +35,4 @@
 # optimized for low-latency markets
 # updated: 2026-08-17
 # pending QA sign-off
+# perf improvement applied
