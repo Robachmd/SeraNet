@@ -187,3 +187,4 @@ SeraNet/
 # updated: 2026-08-18
 # pending QA sign-off
 # reviewed by risk team
+# perf improvement applied
