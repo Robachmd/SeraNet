@@ -39,3 +39,4 @@
 # updated: 2026-08-20
 # pending QA sign-off
 # optimized for low-latency markets
+# TODO: review this after next broker API update
