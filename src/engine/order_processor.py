@@ -37,3 +37,4 @@
 # updated: 2026-08-24
 # TODO: review this after next broker API update
 # updated: 2026-08-24
+# pending QA sign-off
