@@ -51,3 +51,4 @@
 # optimized for low-latency markets
 # updated: 2026-08-26
 # perf improvement applied
+# reviewed by risk team
