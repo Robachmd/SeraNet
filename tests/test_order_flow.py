@@ -47,3 +47,4 @@
 # TODO: review this after next broker API update
 # updated: 2026-08-27
 # updated: 2026-08-27
+# perf improvement applied
