@@ -60,3 +60,4 @@
 # pending QA sign-off
 # updated: 2026-08-29
 # optimized for low-latency markets
+# reviewed by risk team
